@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: wardrobe-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - wardrobe-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wardrobe-backend
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/wardrobe
+      - JWT_SECRET=wardrobe-super-secret-key-2024
+      - PORT=3000
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - mongodb
+    networks:
+      - wardrobe-network
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: wardrobe-admin
+    restart: unless-stopped
+    ports:
+      - "8091:8081"
+    depends_on:
+      - backend
+    networks:
+      - wardrobe-network
+
+  frontend-user:
+    build:
+      context: ./frontend-user
+      dockerfile: Dockerfile
+    container_name: wardrobe-user
+    restart: unless-stopped
+    ports:
+      - "8092:8082"
+    depends_on:
+      - backend
+    networks:
+      - wardrobe-network
+
+networks:
+  wardrobe-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  uploads_data:
