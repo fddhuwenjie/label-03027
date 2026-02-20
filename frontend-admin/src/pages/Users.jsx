@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Table, Button, Popconfirm, message, Tag, Card } from 'antd'
-import { DeleteOutlined, UserOutlined, SkinOutlined, AppstoreOutlined } from '@ant-design/icons'
+import { DeleteOutlined, SkinOutlined, AppstoreOutlined } from '@ant-design/icons'
 import api from '../api'
 
 export default function Users() {
@@ -10,7 +10,12 @@ export default function Users() {
   const fetchUsers = () => {
     setLoading(true)
     api.get('/users').then(res => {
-      setUsers(res.data)
+      // 兼容新旧数据格式
+      const data = res.data.users || res.data
+      setUsers(Array.isArray(data) ? data : [])
+      setLoading(false)
+    }).catch(() => {
+      setUsers([])
       setLoading(false)
     })
   }
@@ -72,7 +77,7 @@ export default function Users() {
       render: count => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <SkinOutlined style={{ color: '#e91e63' }} />
-          {count}
+          {count || 0}
         </span>
       )
     },
@@ -83,7 +88,7 @@ export default function Users() {
       render: count => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <AppstoreOutlined style={{ color: '#667eea' }} />
-          {count}
+          {count || 0}
         </span>
       )
     },
@@ -91,11 +96,11 @@ export default function Users() {
       title: '注册时间', 
       dataIndex: 'createdAt', 
       width: 160,
-      render: t => new Date(t).toLocaleDateString('zh-CN', {
+      render: t => t ? new Date(t).toLocaleDateString('zh-CN', {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
-      })
+      }) : '-'
     },
     {
       title: '操作',
