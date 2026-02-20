@@ -145,11 +145,11 @@ export default function Outfits() {
                   <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-3">
                       {outfit.aiGenerated && (
-                        <span className="px-3 py-1 bg-gradient-to-r from-primary to-secondary text-white text-xs font-semibold rounded-full">
+                        <span className="px-3 py-1 bg-gradient-to-r from-primary to-secondary text-white text-xs font-semibold rounded-full whitespace-nowrap">
                           自动推荐
                         </span>
                       )}
-                      <h3 className="font-bold text-gray-800">{outfit.name}</h3>
+                      <h3 className="font-bold text-gray-800 truncate">{outfit.name}</h3>
                     </div>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <motion.button
