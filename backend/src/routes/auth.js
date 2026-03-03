@@ -99,9 +99,13 @@ router.post('/login', validate(loginSchema), asyncHandler(async (req, res) => {
 }));
 
 /**
- * @api {post} /api/auth/init 初始化测试账号
+ * @api {post} /api/auth/init 初始化测试账号（仅开发环境）
  */
 router.post('/init', asyncHandler(async (req, res) => {
+  if (config.server.env !== 'development') {
+    throw errors.forbidden('此接口仅在开发环境可用');
+  }
+
   let created = [];
 
   const adminExists = await User.findOne({ email: 'admin' });

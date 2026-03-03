@@ -13,8 +13,11 @@ const { cache, cacheMiddleware } = require('../utils/cache');
 
 const router = express.Router();
 
-// 确保上传目录存在
-const uploadsDir = path.join(__dirname, '../../uploads');
+// 使用配置的上传目录，支持绝对路径和相对路径
+const uploadsDir = path.isAbsolute(config.upload.directory) 
+  ? config.upload.directory 
+  : path.join(__dirname, '../..', config.upload.directory);
+
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }

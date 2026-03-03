@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import api from '../api'
 import Toast from '../components/Toast'
@@ -260,140 +261,143 @@ export default function Wardrobe() {
         </motion.div>
       )}
 
-      {/* Add Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-            onClick={() => setShowModal(false)}
-          >
+      {/* Add Modal - 使用 Portal 渲染到 body，避免层叠上下文问题 */}
+      {createPortal(
+        <AnimatePresence>
+          {showModal && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              onClick={e => e.stopPropagation()}
-              className="bg-white rounded-3xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4"
+              onClick={() => setShowModal(false)}
             >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">添加新衣物</h2>
-                <button 
-                  onClick={() => setShowModal(false)}
-                  className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Image Upload */}
-                <div
-                  onClick={() => document.getElementById('file-input').click()}
-                  className="aspect-[4/3] bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-pink-200 hover:border-primary transition-colors group"
-                >
-                  {preview ? (
-                    <img src={preview} alt="preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="text-center p-8">
-                      <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">📷</div>
-                      <p className="text-gray-500 font-medium">点击上传衣物图片</p>
-                      <p className="text-gray-400 text-sm mt-1">支持 JPG、PNG 格式</p>
-                    </div>
-                  )}
-                </div>
-                <input id="file-input" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-
-                {/* Name */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">衣物名称</label>
-                  <input
-                    type="text"
-                    placeholder="例如：白色T恤"
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-primary outline-none transition-all"
-                  />
-                </div>
-
-                {/* Category */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">分类</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {categories.slice(1).map(c => (
-                      <button
-                        key={c.key}
-                        type="button"
-                        onClick={() => setForm({ ...form, category: c.key })}
-                        className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                          form.category === c.key 
-                            ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md' 
-                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                        }`}
-                      >
-                        <span>{c.icon}</span>
-                        <span>{c.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Color */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">颜色</label>
-                  <div className="flex flex-wrap gap-2">
-                    {colors.map(c => (
-                      <button
-                        key={c.key}
-                        type="button"
-                        onClick={() => setForm({ ...form, color: c.key })}
-                        className={`w-10 h-10 rounded-full border-2 transition-all ${
-                          form.color === c.key 
-                            ? 'border-primary scale-110 shadow-lg' 
-                            : 'border-gray-200 hover:scale-105'
-                        }`}
-                        style={{ backgroundColor: c.hex }}
-                        title={c.label}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Brand */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">品牌（可选）</label>
-                  <input
-                    type="text"
-                    placeholder="例如：ZARA"
-                    value={form.brand}
-                    onChange={e => setForm({ ...form, brand: e.target.value })}
-                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-primary outline-none transition-all"
-                  />
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-4 pt-4">
-                  <button
-                    type="button"
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                onClick={e => e.stopPropagation()}
+                className="bg-white rounded-3xl p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold text-gray-800">添加新衣物</h2>
+                  <button 
                     onClick={() => setShowModal(false)}
-                    className="flex-1 py-4 border border-gray-200 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                    className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
                   >
-                    取消
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={uploading}
-                    className="flex-1 py-4 bg-gradient-to-r from-primary to-secondary text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
-                  >
-                    {uploading ? '上传中...' : '添加衣物'}
+                    ✕
                   </button>
                 </div>
-              </form>
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Image Upload */}
+                  <div
+                    onClick={() => document.getElementById('file-input').click()}
+                    className="aspect-[4/3] bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl flex items-center justify-center cursor-pointer overflow-hidden border-2 border-dashed border-pink-200 hover:border-primary transition-colors group"
+                  >
+                    {preview ? (
+                      <img src={preview} alt="preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="text-center p-8">
+                        <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">📷</div>
+                        <p className="text-gray-500 font-medium">点击上传衣物图片</p>
+                        <p className="text-gray-400 text-sm mt-1">支持 JPG、PNG 格式</p>
+                      </div>
+                    )}
+                  </div>
+                  <input id="file-input" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+
+                  {/* Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">衣物名称</label>
+                    <input
+                      type="text"
+                      placeholder="例如：白色T恤"
+                      value={form.name}
+                      onChange={e => setForm({ ...form, name: e.target.value })}
+                      className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-primary outline-none transition-all"
+                    />
+                  </div>
+
+                  {/* Category */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">分类</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {categories.slice(1).map(c => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => setForm({ ...form, category: c.key })}
+                          className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                            form.category === c.key 
+                              ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md' 
+                              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                          }`}
+                        >
+                          <span>{c.icon}</span>
+                          <span>{c.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Color */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">颜色</label>
+                    <div className="flex flex-wrap gap-2">
+                      {colors.map(c => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => setForm({ ...form, color: c.key })}
+                          className={`w-10 h-10 rounded-full border-2 transition-all ${
+                            form.color === c.key 
+                              ? 'border-primary scale-110 shadow-lg' 
+                              : 'border-gray-200 hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: c.hex }}
+                          title={c.label}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Brand */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">品牌（可选）</label>
+                    <input
+                      type="text"
+                      placeholder="例如：ZARA"
+                      value={form.brand}
+                      onChange={e => setForm({ ...form, brand: e.target.value })}
+                      className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-primary outline-none transition-all"
+                    />
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-4 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      className="flex-1 py-4 border border-gray-200 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={uploading}
+                      className="flex-1 py-4 bg-gradient-to-r from-primary to-secondary text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
+                    >
+                      {uploading ? '上传中...' : '添加衣物'}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   )
 }

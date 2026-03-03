@@ -126,7 +126,7 @@ export default function Login() {
               whileTap={{ scale: 0.99 }}
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-gradient-to-r from-primary to-secondary text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-60 text-lg"
+              className="w-full py-4 bg-gradient-to-r from-primary to-secondary text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-shadow disabled:opacity-60 text-lg"
             >
               {loading ? '登录中...' : '登录'}
             </motion.button>

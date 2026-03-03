@@ -18,7 +18,7 @@ export default function Toast({ show, message, type = 'error', onClose }) {
   return (
     <>
       {/* 固定占位，防止页面跳动 */}
-      <div className="fixed top-20 left-0 right-0 z-[100] pointer-events-none h-16">
+      <div className="fixed top-20 left-0 right-0 z-[10000] pointer-events-none h-16">
         <AnimatePresence>
           {show && (
             <motion.div
